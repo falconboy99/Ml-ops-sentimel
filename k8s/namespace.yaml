@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mlops-sentinel
+  labels:
+    app: mlops-sentinel
+    managed-by: kubectl

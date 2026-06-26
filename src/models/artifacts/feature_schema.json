@@ -1,0 +1,6 @@
+{
+  "features": ["sepal_length_cm", "sepal_width_cm", "petal_length_cm", "petal_width_cm"],
+  "target": "target",
+  "target_names": ["setosa", "versicolor", "virginica"],
+  "n_features": 4
+}

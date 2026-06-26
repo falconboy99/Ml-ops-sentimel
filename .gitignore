@@ -1,0 +1,85 @@
+# =============================================================================
+# MLOps Sentinel .gitignore
+# =============================================================================
+
+# Environment
+.env
+.env.local
+.env.*.local
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+eggs/
+.eggs/
+*.whl
+pip-wheel-metadata/
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Data
+*.csv
+!src/models/artifacts/reference_data.csv
+!src/models/artifacts/feature_schema.json
+*.parquet
+*.h5
+*.pkl
+*.joblib
+
+# Docker
+docker-compose.override.yml
+*.log
+
+# Kubernetes
+*.kubeconfig
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Airflow
+airflow/logs/
+airflow/airflow.db
+airflow/airflow-webserver.pid
+
+# Monitoring
+monitoring/grafana/data/
+monitoring/prometheus/data/
+
+# Reports
+reports/
+*.html
+!docs/**/*.html
+
+# Jupyter
+.ipynb_checkpoints/
