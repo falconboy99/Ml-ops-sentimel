@@ -6,6 +6,7 @@ Request logging, CORS, API key auth, and Prometheus metrics middleware.
 
 from __future__ import annotations
 
+import secrets
 import time
 import uuid
 
@@ -22,13 +23,14 @@ def setup_middleware(app: FastAPI) -> None:
     """Configure all middleware for the FastAPI application."""
     settings = get_settings()
 
-    # CORS
+    # CORS — never combine a wildcard origin with credentials. Origins are
+    # explicitly allow-listed via configuration (CWE-942 / CWE-346).
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=settings.cors_origins_list,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-API-Key", "X-Request-ID"],
     )
 
     # Request logging & metrics
@@ -97,7 +99,7 @@ class APIKeyMiddleware(BaseHTTPMiddleware):
     Skips auth for health endpoints and metrics.
     """
 
-    SKIP_PATHS = {"/health", "/ready", "/live", "/metrics", "/docs", "/openapi.json"}
+    SKIP_PATHS = {"/health", "/ready", "/live", "/metrics"}
 
     async def dispatch(
         self, request: Request, call_next: RequestResponseEndpoint
@@ -108,7 +110,8 @@ class APIKeyMiddleware(BaseHTTPMiddleware):
         settings = get_settings()
         api_key = request.headers.get("X-API-Key")
 
-        if api_key != settings.api_key:
+        # Constant-time comparison to avoid leaking the key via timing (CWE-208).
+        if not api_key or not secrets.compare_digest(api_key, settings.api_key):
             return Response(
                 content='{"detail": "Invalid or missing API key"}',
                 status_code=401,

@@ -55,7 +55,7 @@ async def predict(
         result = svc.predict(request.features)
     except Exception as e:
         logger.error("prediction_failed", error=str(e), request_id=request_id)
-        raise HTTPException(status_code=500, detail=f"Prediction failed: {e}")
+        raise HTTPException(status_code=500, detail="Prediction failed")
 
     prediction_id = uuid.uuid4()
 
@@ -176,7 +176,7 @@ async def submit_ground_truth(
             error=str(e),
             prediction_id=str(prediction_id),
         )
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Failed to update ground truth")
 
 
 @router.get("/{prediction_id}/explain")
@@ -211,4 +211,4 @@ async def explain_prediction(prediction_id: uuid.UUID) -> dict:
         raise
     except Exception as e:
         logger.error("explanation_failed", error=str(e))
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Failed to generate explanation")

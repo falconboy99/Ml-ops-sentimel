@@ -9,8 +9,16 @@ from __future__ import annotations
 
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Known insecure placeholder values that must never reach a production deployment.
+_INSECURE_API_KEYS = {
+    "",
+    "dev-api-key-change-in-production",
+    "your-secret-api-key-change-in-production",
+}
+_INSECURE_DB_MARKER = "sentinel_secure_password_change_me"
 
 
 class Settings(BaseSettings):
@@ -35,6 +43,9 @@ class Settings(BaseSettings):
     api_workers: int = 4
     api_key: str = "dev-api-key-change-in-production"
     log_level: str = "INFO"
+
+    # Comma-separated list of allowed CORS origins (no wildcard with credentials).
+    cors_allow_origins: str = "http://localhost:3000,http://localhost:8501"
 
     # -------------------------------------------------------------------------
     # Database
@@ -95,6 +106,33 @@ class Settings(BaseSettings):
     retrain_on_drift: bool = True
     retrain_min_improvement: float = 0.02
     retrain_max_concurrent: int = 1
+
+    # -------------------------------------------------------------------------
+    # Derived / validation
+    # -------------------------------------------------------------------------
+    @property
+    def cors_origins_list(self) -> list[str]:
+        """Allowed CORS origins as a list, parsed from the comma-separated setting."""
+        return [o.strip() for o in self.cors_allow_origins.split(",") if o.strip()]
+
+    @model_validator(mode="after")
+    def _enforce_production_security(self) -> "Settings":
+        """Refuse to start with insecure defaults in a production environment."""
+        if self.app_env.lower() == "production":
+            errors = []
+            if self.app_debug:
+                errors.append("APP_DEBUG must be false in production")
+            if self.api_key in _INSECURE_API_KEYS:
+                errors.append("API_KEY must be set to a strong, non-default value")
+            if _INSECURE_DB_MARKER in self.database_url or _INSECURE_DB_MARKER in self.database_url_sync:
+                errors.append("Database password must be changed from the default")
+            if "*" in self.cors_origins_list:
+                errors.append("CORS origins must not include a wildcard in production")
+            if errors:
+                raise ValueError(
+                    "Insecure production configuration: " + "; ".join(errors)
+                )
+        return self
 
 
 @lru_cache
