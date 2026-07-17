@@ -1,0 +1,9 @@
+# Streamlit Community Cloud deps for the dashboard ONLY.
+# This file lives next to the entrypoint (dashboard/app.py) on purpose:
+# Community Cloud checks the entrypoint's directory before the repo root,
+# so this slim list wins over the full backend pyproject.toml at the root.
+streamlit>=1.38.0
+plotly>=5.24.0
+pandas>=2.2.0
+numpy>=1.26.0
+httpx>=0.27.0
