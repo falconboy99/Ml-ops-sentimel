@@ -18,6 +18,16 @@
       "autoPort": true
     },
     {
+      "name": "dashboard-web",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd dashboard_web && python3 -m http.server $PORT --bind 127.0.0.1"
+      ],
+      "port": 4173,
+      "autoPort": true
+    },
+    {
       "name": "space-world",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--prefix", "space-world"],
