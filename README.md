@@ -1,9 +1,8 @@
-# =============================================================================
-# 🛡️ MLOps Sentinel
-# Production-Grade Real-Time ML Model Monitoring Platform
-# =============================================================================
-
 <div align="center">
+
+# 🛡️ MLOps Sentinel
+
+**Production-Grade Real-Time ML Model Monitoring Platform**
 
 ![MLOps Sentinel](https://img.shields.io/badge/MLOps-Sentinel-667eea?style=for-the-badge&logo=python&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -12,13 +11,27 @@
 ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/K8s-Ready-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
 
-**Enterprise-grade platform for deploying, monitoring, and maintaining ML models in production**
+### 🌐 [**Live Dashboard Demo → mlops-sentinel-dashboard.vercel.app**](https://mlops-sentinel-dashboard.vercel.app)
 
-[Features](#features) · [Quick Start](#quick-start) · [Architecture](#architecture) · [API Reference](#api-reference) · [Deployment](#deployment)
+[Live Demo](#live-demo) · [Features](#features) · [Quick Start](#quick-start) · [Architecture](#architecture) · [API Reference](#api-reference) · [Deployment](#deployment)
 
 </div>
 
 ---
+
+## Live Demo
+
+**[https://mlops-sentinel-dashboard.vercel.app](https://mlops-sentinel-dashboard.vercel.app)** — the full Streamlit
+dashboard (overview, drift monitor, performance, SHAP explainability, alerts,
+model registry) running **entirely in your browser**.
+
+There is no Python server behind it: the app is compiled to WebAssembly with
+[stlite](https://github.com/whitphx/stlite) and served as static files from
+Vercel, with the plotly wheels vendored into the site itself. First visit
+downloads the Python runtime (~40 MB, then cached), so give it ~30 seconds to
+boot. The demo renders representative sample data; point a local dashboard at
+a running API (below) for live metrics. Deploy source lives in
+[`dashboard_web/`](dashboard_web/).
 
 ## Features
 
@@ -47,8 +60,8 @@
 ### 1. Clone & Configure
 
 ```bash
-git clone <repository-url>
-cd mlops-sentinel
+git clone https://github.com/falconboy99/Ml-ops-sentimel.git
+cd Ml-ops-sentimel
 cp .env.example .env
 ```
 
@@ -168,6 +181,19 @@ make deploy
 ```bash
 APP_ENV=production docker compose up -d
 ```
+
+### Dashboard on Vercel (static, serverless)
+
+The dashboard in [`dashboard_web/`](dashboard_web/) runs client-side via
+stlite/WebAssembly, so it deploys as a plain static site:
+
+```bash
+cd dashboard_web
+npx vercel deploy --prod --yes
+```
+
+If you change `dashboard/`, copy the updated files into
+`dashboard_web/files/` before redeploying.
 
 ## Testing
 
